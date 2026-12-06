@@ -1,0 +1,16 @@
+[package]
+name = "opomelody"
+description = "Library for the OPO protocol spoken by OnePlus/OPPO earbuds (unofficial)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+bluer = { version = "0.17.4", features = ["rfcomm", "bluetoothd"] }
+log = "0.4.35"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "macros", "time", "sync", "io-util"] }

@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["crates/opomelody", "crates/opomelody-cli", "crates/opomelody-tray"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+license = "MIT OR Apache-2.0"
+keywords = ["oneplus", "earbuds", "bluetooth", "bluez"]
+categories = ["command-line-utilities", "hardware-support"]

@@ -1,0 +1,20 @@
+[package]
+name = "opomelody-tray"
+description = "Tray icon for OnePlus Buds on Linux (unofficial)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+anyhow = "1.0.105"
+bluer = { version = "0.17.4", features = ["bluetoothd"] }
+env_logger = "0.11.12"
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+ksni = "0.3.8"
+log = "0.4.35"
+opomelody = { version = "0.1.0", path = "../opomelody" }
+tokio = { version = "1.54.1", features = ["rt", "macros", "time", "sync", "signal"] }
