@@ -124,7 +124,7 @@ inspiration.
 |---|---|
 | `crates/opomelody` | library: frames, session (handshake, requests, notifications), OnePlus Buds 4 settings, device discovery through BlueZ |
 | `crates/opomelody-cli` | the `opomelody` command |
-| `crates/opomelody-tray` | the `opomelody-tray` program |
+| `crates/opomelody-tray` | the `opomelody-tray` program, and the library behind it: icon, menu and device watching, common to every model; one driver per model (`Driver` trait) |
 
 ## Contributing support for another model
 
