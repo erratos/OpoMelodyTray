@@ -1,7 +1,6 @@
 //! Driver of the OnePlus Buds 4.
 
 use std::pin::Pin;
-use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use opomelody::discovery::OPO_UUID;
@@ -54,9 +53,6 @@ pub enum Command {
 
 impl Driver for Buds4 {
     type Command = Command;
-
-    /// To follow changes that send no notification (made from the phone, for example).
-    const REFRESH: Duration = Duration::from_secs(300);
 
     fn supports(device: &Device) -> bool {
         device.uuids.contains(&OPO_UUID) && Model::from_name(&device.name) == Model::Buds4

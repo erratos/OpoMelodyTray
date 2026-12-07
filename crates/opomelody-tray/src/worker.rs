@@ -6,7 +6,7 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use ksni::{Handle, TrayMethods};
 use tokio::sync::mpsc;
-use tokio::time::{MissedTickBehavior, interval, sleep};
+use tokio::time::{Instant, sleep};
 
 use crate::app::Program;
 use crate::case_cache;
@@ -16,6 +16,9 @@ use crate::icon::{Icon, Request};
 /// Delay before reconnecting after a failure (the earbuds may still be setting up their
 /// profiles right after the Bluetooth connection).
 const RECONNECT_DELAY: Duration = Duration::from_secs(5);
+/// After a command, time during which the settings are not read again: the earbuds may still
+/// answer with the previous values.
+const SETTLE_TIME: Duration = Duration::from_secs(2);
 
 /// Removes the icon when the worker stops (including when it is aborted).
 struct IconGuard<C: Clone + Send + 'static>(Handle<Icon<C>>);
@@ -48,21 +51,23 @@ async fn serve<D: Driver>(device: &Device, program: &Program) -> Result<()> {
     let view = driver.view();
     show(&icon.0, view).await;
 
-    let mut refresh = interval(D::REFRESH);
-    refresh.set_missed_tick_behavior(MissedTickBehavior::Delay);
-    refresh.tick().await; // the first tick is immediate: settings were just read
-
+    let mut last_command: Option<Instant> = None;
     loop {
         tokio::select! {
             Some(request) = requests.recv() => match request {
                 Request::Command(command) => {
                     log::info!("{}: {command:?}", device.name);
                     driver.perform(command).await?;
+                    last_command = Some(Instant::now());
                 }
-                Request::Refresh => driver.refresh().await?,
+                // The shown values are those just written.
+                Request::Refresh if last_command.is_some_and(|t| t.elapsed() < SETTLE_TIME) => {}
+                Request::Refresh => {
+                    log::debug!("{}: reading the settings", device.name);
+                    driver.refresh().await?;
+                }
             },
             changed = driver.changed() => changed?,
-            _ = refresh.tick() => driver.refresh().await?,
         }
         let view = driver.view();
         show(&icon.0, view).await;

@@ -86,8 +86,8 @@ opomelody --help
 With several pairs connected, choose one with `--device <address>`.
 
 The tray icon: left click toggles game mode; right click opens the menu. The menu follows the
-earbuds' notifications, and re-reads everything every 5 minutes to catch changes made from the
-phone.
+earbuds' notifications, and everything is read again when it opens, to catch changes made from the
+phone. Nothing is read in between.
 
 ## Good to know
 

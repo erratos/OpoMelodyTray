@@ -3,7 +3,6 @@
 
 use std::collections::HashSet;
 use std::fmt::Debug;
-use std::time::Duration;
 
 use anyhow::Result;
 use bluer::{Address, Uuid};
@@ -28,9 +27,6 @@ pub trait Driver: Sized + Send + 'static {
     /// What the menu can ask for.
     type Command: Clone + Debug + Send + 'static;
 
-    /// Time between two full re-reads of the settings.
-    const REFRESH: Duration;
-
     /// Whether this driver handles `device`.
     fn supports(device: &Device) -> bool;
 
@@ -43,7 +39,7 @@ pub trait Driver: Sized + Send + 'static {
     /// Applies a menu choice. A choice refused by the earbuds is not an error.
     fn perform(&mut self, command: Self::Command) -> impl Future<Output = Result<()>> + Send;
 
-    /// Reads the settings again.
+    /// Reads the settings again. Called when the menu opens.
     fn refresh(&mut self) -> impl Future<Output = Result<()>> + Send;
 
     /// Waits until the earbuds report a change, for models that can. Must be cancel safe:

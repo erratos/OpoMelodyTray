@@ -125,6 +125,11 @@ impl<C: Clone + Send + 'static> ksni::Tray for Icon<C> {
         }
     }
 
+    // The menu opens with the last known values, which change under the pointer if needed.
+    fn menu_about_to_show(&mut self) {
+        self.send(Request::Refresh);
+    }
+
     fn menu(&self) -> Vec<MenuItem<Self>> {
         let mut items: Vec<MenuItem<Self>> =
             vec![StandardItem { label: self.earbuds_text(), ..Default::default() }.into()];
@@ -271,6 +276,13 @@ mod tests {
         let view = icon.view.clone();
         assert_eq!(icon.set_view(view.clone()), Some(("case".into(), 60)));
         assert_eq!(icon.set_view(view), None);
+    }
+
+    #[test]
+    fn opening_the_menu_reads_the_settings() {
+        let (mut icon, mut received) = icon(None);
+        icon.menu_about_to_show();
+        assert!(matches!(received.try_recv(), Ok(Request::Refresh)));
     }
 
     #[test]
